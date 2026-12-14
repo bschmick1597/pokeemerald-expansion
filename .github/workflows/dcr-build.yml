@@ -1,0 +1,32 @@
+name: DCR Emerald Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GAME_REVISION: 0
+  GAME_LANGUAGE: ENGLISH
+  GAME_VERSION: EMERALD
+  COMPARE: 0
+
+jobs:
+  build-emerald:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends binutils-arm-none-eabi gcc-arm-none-eabi libnewlib-arm-none-eabi libpng-dev python3
+
+      - name: Compile Emerald
+        run: make -j$(nproc) -O all
+
+      - name: Verify build output
+        run: ls -lh *.gba
